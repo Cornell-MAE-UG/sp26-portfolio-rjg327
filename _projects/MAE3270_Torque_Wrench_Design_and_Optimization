@@ -3,17 +3,22 @@ layout: project
 title: MAE 3270 Torque Wrench Design and Optimization
 description: Analysis and Redesign of a 600 in·lbf Torque Wrench
 technologies: [MATLAB, SolidWorks, ANSYS Mechanical, Ansys Granta EduPack]
-image: /assets/images/mae3270-torque-wrench/thumbnail.jpg
+image: /assets/images/thumbnail.jpg
 imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torque wrench
-{% assign img_dir = "/assets/images/mae3270-torque-wrench" | relative_url %}
-<!-- MathJax: renders the LaTeX on this page. \\( ... \\) = inline math, $$ ... $$ = display math -->
+---
+
+{% assign img_dir = "/assets/images" | relative_url %}
+
+<!-- MathJax: renders the LaTeX on this page. \( ... \) = inline math, $$ ... $$ = display math -->
 <script>
   window.MathJax = {
     tex: {
-      inlineMath: \[\['\\\\(', '\\\\)']],
-      displayMath: \[\['$$', '$$'], \['\\\\\[', '\\\\]']]
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
     }
   };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 
 <style>
   .mae3270 h2 { font-size: 1.55rem; margin-top: 2.5rem; margin-bottom: 1rem; }
@@ -25,11 +30,12 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
   .mae3270 figcaption { font-size: .875rem; color: #555; margin-top: .45rem; line-height: 1.4; }
   .mae3270 table { font-size: .9rem; }
   .mae3270 caption { caption-side: top; color: #333; font-weight: 600; }
-  .mae3270 mjx-container\[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  .mae3270 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
   .mae3270 details { background: #fff; border: 1px solid #dde1e6; border-radius: 6px; padding: .6rem .9rem; margin: 1rem 0; }
   .mae3270 summary { font-weight: 600; cursor: pointer; }
   .mae3270 pre.code { background: #2d2d2d; color: #e0e0e0; padding: 12px 14px; border-radius: 6px; font-size: .78rem; line-height: 1.45; max-height: 32rem; overflow: auto; margin: .75rem 0 .25rem; }
   .mae3270 .references li { margin-bottom: .4rem; }
+</style>
 
 <div class="mae3270">
 
@@ -40,7 +46,6 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
 </p>
 
 <!-- ===================================================================== -->
-
 <h2 id="introduction">Introduction: Objectives and Constraints</h2>
 
 <p>As part of the final design project for MAE 3270: Mechanics of Engineering Materials, I was tasked with redesigning a 600 in·lbf torque wrench with a ⅜-in drive. The provided baseline design did not satisfy all design requirements. The goal of this project was to analyze the baseline design, identify its shortcomings, and develop and evaluate an improved torque wrench. Another objective was to increase the sensitivity of the wrench by increasing its elastic deflection at the rated torque of 600 in·lbf while maintaining structural safety. The design specifications are as follows:</p>
@@ -63,7 +68,6 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
 <p>In addition to these requirements, the redesign considers cost, weight, machinability, corrosion resistance, and environmental impacts.</p>
 
 <!-- ===================================================================== -->
-
 <h2 id="engineering-approach">Engineering Approach</h2>
 
 <p>The redesign process began with an analytical evaluation of the baseline design using MATLAB to facilitate future iterations. Using the script, given dimensions, and load case, I evaluated bending stress, torsional stress, elastic deformation, fracture resistance, and fatigue failure in the drive nib and handle. The same process was repeated for the redesign. Using Granta EduPack and the MATLAB script, I iterated through geometry and material choices until the design satisfied all analytical design requirements.</p>
@@ -71,14 +75,13 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
 <p>After obtaining the analytical results, I modeled both designs in SolidWorks. The baseline torque wrench was modeled as a rectangular prism with a drive nib at one end, according to the given dimensions. No additional features were added to the baseline design, as specified in the assignment. Both CAD models were imported into ANSYS Mechanical for static structural finite element analysis to assess the analytical predictions and identify critical stress locations.</p>
 
 <!-- ===================================================================== -->
-
 <h2 id="baseline-design">Baseline Design</h2>
 
 <h3>Analytical and FEM Results</h3>
 
 <h4>Analytical Model</h4>
 
-<p>The baseline design was provided by Professor Alan T. Zehnder as the starting point for this project <a href="#ref-3">\[3]</a>. The design specified a torque wrench made of M42 steel with the dimensions and material properties listed below. The yield strength was obtained separately from Granta EduPack <a href="#ref-2">\[2]</a>; the specific heat-treatment condition was not recorded.</p>
+<p>The baseline design was provided by Professor Alan T. Zehnder as the starting point for this project <a href="#ref-3">[3]</a>. The design specified a torque wrench made of M42 steel with the dimensions and material properties listed below. The yield strength was obtained separately from Granta EduPack <a href="#ref-2">[2]</a>; the specific heat-treatment condition was not recorded.</p>
 
 <table class="table table-sm table-striped caption-top align-middle">
   <caption>Table 2. Baseline wrench dimensions and M42 steel properties</caption>
@@ -116,24 +119,24 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
     <tr><th>Parameter</th><th>Governing Equation</th></tr>
   </thead>
   <tbody>
-    <tr><td>Applied force</td><td>\\( P = \\dfrac{T}{L} \\)</td></tr>
-    <tr><td>Area moment of inertia</td><td>\\( I = \\dfrac{b h^3}{12} \\)</td></tr>
-    <tr><td>Maximum handle bending stress</td><td>\\( \\sigma = \\dfrac{Mc}{I}, \\quad M = T, \\quad c = \\dfrac{h}{2} \\)</td></tr>
-    <tr><td>Load point deflection</td><td>\\( \\delta = \\dfrac{P L^3}{3 E I} \\)</td></tr>
-    <tr><td>Square drive torsional shear stress</td><td>\\( \\tau = \\dfrac{T}{0.208\\, w^3} \\)</td></tr>
-    <tr><td>Drive maximum principal stress (pure torsion)</td><td>\\( \\sigma\_1 = \\tau \\)</td></tr>
-    <tr><td>Drive von Mises equivalent stress</td><td>\\( \\sigma\_{vM} = \\sqrt{3}\\, \\tau \\)</td></tr>
-    <tr><td>Static FoS (baseline brittle criterion)</td><td>\\( X\_o = \\dfrac{S\_{ut}}{\\sigma\_1} \\)</td></tr>
-    <tr><td>Mode I stress intensity factor</td><td>\\( K\_I = F \\sigma \\sqrt{\\pi a} \\)</td></tr>
-    <tr><td>Fracture FoS</td><td>\\( X\_K = \\dfrac{K\_{Ic}}{K\_I} \\)</td></tr>
-    <tr><td>Fatigue FoS</td><td>\\( X\_S = \\dfrac{1}{\\sigma\_a / S\_f + \\sigma\_m / S\_{ut}}, \\quad \\sigma\_m = 0 \\)</td></tr>
-    <tr><td>Torque wrench sensitivity</td><td>\\( S = \\dfrac{\\delta}{T} \\)</td></tr>
+    <tr><td>Applied force</td><td>\( P = \dfrac{T}{L} \)</td></tr>
+    <tr><td>Area moment of inertia</td><td>\( I = \dfrac{b h^3}{12} \)</td></tr>
+    <tr><td>Maximum handle bending stress</td><td>\( \sigma = \dfrac{Mc}{I}, \quad M = T, \quad c = \dfrac{h}{2} \)</td></tr>
+    <tr><td>Load point deflection</td><td>\( \delta = \dfrac{P L^3}{3 E I} \)</td></tr>
+    <tr><td>Square drive torsional shear stress</td><td>\( \tau = \dfrac{T}{0.208\, w^3} \)</td></tr>
+    <tr><td>Drive maximum principal stress (pure torsion)</td><td>\( \sigma_1 = \tau \)</td></tr>
+    <tr><td>Drive von Mises equivalent stress</td><td>\( \sigma_{vM} = \sqrt{3}\, \tau \)</td></tr>
+    <tr><td>Static FoS (baseline brittle criterion)</td><td>\( X_o = \dfrac{S_{ut}}{\sigma_1} \)</td></tr>
+    <tr><td>Mode I stress intensity factor</td><td>\( K_I = F \sigma \sqrt{\pi a} \)</td></tr>
+    <tr><td>Fracture FoS</td><td>\( X_K = \dfrac{K_{Ic}}{K_I} \)</td></tr>
+    <tr><td>Fatigue FoS</td><td>\( X_S = \dfrac{1}{\sigma_a / S_f + \sigma_m / S_{ut}}, \quad \sigma_m = 0 \)</td></tr>
+    <tr><td>Torque wrench sensitivity</td><td>\( S = \dfrac{\delta}{T} \)</td></tr>
   </tbody>
 </table>
 
 <figure>
-  <a href="{{ img\_dir }}/fig01-baseline-geometry.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="SolidWorks model of the baseline torque wrench with hand-marked dimensions" src="{{ img\_dir }}/fig01-baseline-geometry.jpg" />
+  <a href="{{ img_dir }}/fig01-baseline-geometry.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="SolidWorks model of the baseline torque wrench with hand-marked dimensions" src="{{ img_dir }}/fig01-baseline-geometry.jpg" />
   </a>
   <figcaption><strong>Figure 1.</strong> Baseline torque wrench geometry</figcaption>
 </figure>
@@ -183,15 +186,15 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
 <p>The baseline torque wrench CAD model was imported into ANSYS Mechanical for a static structural analysis. The upper 0.4 in of the drive nib was constrained using fixed supports on all four sides. A transverse load of 37.50 lbf was applied to the torque wrench handle at an effective lever arm of 16 in, creating a torque of 600 in·lbf at the drive nib. Additional mesh refinement was applied to the drive nib and the surrounding wrench handle.</p>
 
 <figure>
-  <a href="{{ img\_dir }}/fig02-baseline-force.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the 37.5 lbf force applied at the end of the baseline handle" src="{{ img\_dir }}/fig02-baseline-force.jpg" />
+  <a href="{{ img_dir }}/fig02-baseline-force.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the 37.5 lbf force applied at the end of the baseline handle" src="{{ img_dir }}/fig02-baseline-force.jpg" />
   </a>
   <figcaption><strong>Figure 2.</strong> Baseline transverse force of 37.50 lbf applied at the handle end (ANSYS).</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig03-baseline-fixed-support.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the fixed support on the baseline drive nib" src="{{ img\_dir }}/fig03-baseline-fixed-support.jpg" />
+  <a href="{{ img_dir }}/fig03-baseline-fixed-support.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the fixed support on the baseline drive nib" src="{{ img_dir }}/fig03-baseline-fixed-support.jpg" />
   </a>
   <figcaption><strong>Figure 3.</strong> Baseline fixed support applied to the upper 0.4 in of the drive nib (ANSYS).</figcaption>
 </figure>
@@ -209,22 +212,22 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
 </table>
 
 <figure>
-  <a href="{{ img\_dir }}/fig04-baseline-von-mises.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS equivalent (von Mises) stress contour of the baseline wrench" src="{{ img\_dir }}/fig04-baseline-von-mises.jpg" />
+  <a href="{{ img_dir }}/fig04-baseline-von-mises.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS equivalent (von Mises) stress contour of the baseline wrench" src="{{ img_dir }}/fig04-baseline-von-mises.jpg" />
   </a>
   <figcaption><strong>Figure 4.</strong> Baseline equivalent (von Mises) stress contour (ANSYS)</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig05-baseline-max-principal.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS maximum principal stress contour of the baseline wrench" src="{{ img\_dir }}/fig05-baseline-max-principal.jpg" />
+  <a href="{{ img_dir }}/fig05-baseline-max-principal.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS maximum principal stress contour of the baseline wrench" src="{{ img_dir }}/fig05-baseline-max-principal.jpg" />
   </a>
   <figcaption><strong>Figure 5.</strong> Baseline maximum principal stress contour (ANSYS)</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig06-baseline-deformation.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS total deformation contour of the baseline wrench" src="{{ img\_dir }}/fig06-baseline-deformation.jpg" />
+  <a href="{{ img_dir }}/fig06-baseline-deformation.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS total deformation contour of the baseline wrench" src="{{ img_dir }}/fig06-baseline-deformation.jpg" />
   </a>
   <figcaption><strong>Figure 6.</strong> Baseline total deformation contour (ANSYS)</figcaption>
 </figure>
@@ -250,43 +253,42 @@ imagealt: ANSYS von Mises stress contour at the drive nib of the redesigned torq
 <p>The MATLAB solution calculates torsional and bending stresses separately and does not account for localized stress concentrations caused by sharp geometric transitions. The ANSYS results show both maximum equivalent and maximum principal stresses occurring along the edge of the fixed support. The abrupt change in boundary conditions may also introduce a stress singularity. A mesh convergence study would be necessary to determine whether the peak stresses converge to finite values.</p>
 
 <figure>
-  <a href="{{ img\_dir }}/fig07-baseline-von-mises-detail.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="Close-up of the baseline von Mises stress at the edge of the fixed support on the drive nib" src="{{ img\_dir }}/fig07-baseline-von-mises-detail.jpg" />
+  <a href="{{ img_dir }}/fig07-baseline-von-mises-detail.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Close-up of the baseline von Mises stress at the edge of the fixed support on the drive nib" src="{{ img_dir }}/fig07-baseline-von-mises-detail.jpg" />
   </a>
   <figcaption><strong>Figure 7.</strong> Baseline equivalent (von Mises) stress near the fixed support</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig08-baseline-max-principal-detail.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="Close-up of the baseline maximum principal stress at the edge of the fixed support on the drive nib" src="{{ img\_dir }}/fig08-baseline-max-principal-detail.jpg" />
+  <a href="{{ img_dir }}/fig08-baseline-max-principal-detail.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Close-up of the baseline maximum principal stress at the edge of the fixed support on the drive nib" src="{{ img_dir }}/fig08-baseline-max-principal-detail.jpg" />
   </a>
   <figcaption><strong>Figure 8.</strong> Baseline maximum principal stress near the fixed support</figcaption>
 </figure>
 
 <h4>Deflection Comparison</h4>
 
-<p>The percentage difference of 10.76% between the MATLAB and ANSYS deflection results is considerably smaller than the differences in stress. This discrepancy may be partly attributed to rotation of the drive nib. The unclamped portion of the drive nib has an effective torsional length of 0.1 in. Using this length, the known geometry and material properties to determine \\(G\\) and \\(J\\), and a torque of 600 in·lbf, the rotation can be calculated as follows:</p>
+<p>The percentage difference of 10.76% between the MATLAB and ANSYS deflection results is considerably smaller than the differences in stress. This discrepancy may be partly attributed to rotation of the drive nib. The unclamped portion of the drive nib has an effective torsional length of 0.1 in. Using this length, the known geometry and material properties to determine \(G\) and \(J\), and a torque of 600 in·lbf, the rotation can be calculated as follows:</p>
 
 $$
-\\begin{aligned}
-G \&= \\frac{E}{2(1+\\nu)} = 12.403 \\times 10^{6}\\ \\text{psi} \\\[4pt]
-J \&= 0.1406, w^{4} = 0.0027804\\ \\text{in}^{4} \\\[4pt]
-\\theta \&= \\frac{TL}{GJ} = 0.00174\\ \\text{rad}
-\\end{aligned}
+\begin{aligned}
+G &= \frac{E}{2(1+\nu)} = 12.403 \times 10^{6}\ \text{psi} \\[4pt]
+J &= 0.1406\, w^{4} = 0.0027804\ \text{in}^{4} \\[4pt]
+\theta &= \frac{TL}{GJ} = 0.00174\ \text{rad}
+\end{aligned}
 $$
 
 $$
-\\begin{gathered}
-0.00174 \\times 16\\ \\text{in} = 0.02784\\ \\text{in} \\\[4pt]
-0.46674\\ \\text{in} - 0.4214\\ \\text{in} = 0.04534\\ \\text{in} \\\[4pt]
-\\frac{0.02784}{0.04534} \\times 100% = 61.4%
-\\end{gathered}
+\begin{gathered}
+0.00174 \times 16\ \text{in} = 0.02784\ \text{in} \\[4pt]
+0.46674\ \text{in} - 0.4214\ \text{in} = 0.04534\ \text{in} \\[4pt]
+\frac{0.02784}{0.04534} \times 100\% = 61.4\%
+\end{gathered}
 $$
 
 <p>The estimated rotation of the unclamped 0.1-in portion of the drive nib accounts for approximately 61.4% of the original difference between the ANSYS and MATLAB deflection results. Adding the torsional displacement to the bending deflection gives a corrected analytical deflection of 0.44924 in, reducing the percentage difference to 3.90%. The remaining discrepancy may be attributed to bending and transverse shear deformation of the unclamped portion of the drive nib due to the applied load.</p>
 
 <!-- ===================================================================== -->
-
 <h2 id="redesign">Redesigned Torque Wrench</h2>
 
 <h3>Design Development and Results</h3>
@@ -316,8 +318,8 @@ $$
 </table>
 
 <figure>
-  <a href="{{ img\_dir }}/fig09-redesign-overall-dimensions.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="Top view of the full redesigned torque wrench with the 28 in lever arm dimensioned" src="{{ img\_dir }}/fig09-redesign-overall-dimensions.jpg" />
+  <a href="{{ img_dir }}/fig09-redesign-overall-dimensions.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Top view of the full redesigned torque wrench with the 28 in lever arm dimensioned" src="{{ img_dir }}/fig09-redesign-overall-dimensions.jpg" />
   </a>
   <figcaption><strong>Figure 9.</strong> Dimensioned overall view of the redesigned torque wrench, showing the 28-in effective lever arm and widened head.</figcaption>
 </figure>
@@ -325,16 +327,16 @@ $$
 <div class="row g-3">
   <div class="col-sm-6">
     <figure>
-      <a href="{{ img\_dir }}/fig10-redesign-drive-nib-isometric.jpg" target="\_blank" rel="noopener">
-        <img style="width:100%; height:auto;" loading="lazy" alt="Isometric SolidWorks view of the redesigned drive nib and wrench head" src="{{ img\_dir }}/fig10-redesign-drive-nib-isometric.jpg" />
+      <a href="{{ img_dir }}/fig10-redesign-drive-nib-isometric.jpg" target="_blank" rel="noopener">
+        <img style="width:100%; height:auto;" loading="lazy" alt="Isometric SolidWorks view of the redesigned drive nib and wrench head" src="{{ img_dir }}/fig10-redesign-drive-nib-isometric.jpg" />
       </a>
       <figcaption><strong>Figure 10.</strong> Isometric detail of the redesigned drive nib and wrench head, showing the filleted drive-nib base.</figcaption>
     </figure>
   </div>
   <div class="col-sm-6">
     <figure>
-      <a href="{{ img\_dir }}/fig11-redesign-head-top-view.jpg" target="\_blank" rel="noopener">
-        <img style="width:100%; height:auto;" loading="lazy" alt="Dimensioned top view of the redesigned wrench head and square drive" src="{{ img\_dir }}/fig11-redesign-head-top-view.jpg" />
+      <a href="{{ img_dir }}/fig11-redesign-head-top-view.jpg" target="_blank" rel="noopener">
+        <img style="width:100%; height:auto;" loading="lazy" alt="Dimensioned top view of the redesigned wrench head and square drive" src="{{ img_dir }}/fig11-redesign-head-top-view.jpg" />
       </a>
       <figcaption><strong>Figure 11.</strong> Dimensioned top view of the redesigned wrench head, showing the ⅜-in square drive, 1.125-in head width and rounded head-to-handle transitions.</figcaption>
     </figure>
@@ -345,10 +347,10 @@ $$
 
 <p><strong>Material:</strong> AerMet 100 high-alloy steel, solution treated and aged.</p>
 
-<p>AerMet 100 was selected by evaluating several materials in the MATLAB script until all analytical design requirements were met. The material properties were obtained using Granta EduPack <a href="#ref-1">\[1]</a>. AerMet 100 was selected primarily for its high fracture toughness of 114 ksi√in, which is 7.6 times that of the M42 steel used in the baseline design. Additionally, AerMet 100 has a lower Young’s modulus than M42 steel, allowing for greater deflection. These were the two main areas of concern in the baseline design. AerMet 100 was modeled as a ductile material, so the static factors of safety for both the handle and drive nib were determined using the von Mises yield criterion. The listed mechanical properties were selected using the midpoints of the material property ranges. AerMet 100 is recyclable and has average machinability and acceptable freshwater corrosion resistance. However, it is more expensive per pound than M42 steel.</p>
+<p>AerMet 100 was selected by evaluating several materials in the MATLAB script until all analytical design requirements were met. The material properties were obtained using Granta EduPack <a href="#ref-1">[1]</a>. AerMet 100 was selected primarily for its high fracture toughness of 114 ksi√in, which is 7.6 times that of the M42 steel used in the baseline design. Additionally, AerMet 100 has a lower Young’s modulus than M42 steel, allowing for greater deflection. These were the two main areas of concern in the baseline design. AerMet 100 was modeled as a ductile material, so the static factors of safety for both the handle and drive nib were determined using the von Mises yield criterion. The listed mechanical properties were selected using the midpoints of the material property ranges. AerMet 100 is recyclable and has average machinability and acceptable freshwater corrosion resistance. However, it is more expensive per pound than M42 steel.</p>
 
 <table class="table table-sm table-striped caption-top align-middle">
-  <caption>Table 9. Mechanical and material properties of AerMet 100 <a href="#ref-1">\[1]</a></caption>
+  <caption>Table 9. Mechanical and material properties of AerMet 100 <a href="#ref-1">[1]</a></caption>
   <thead>
     <tr><th>Property</th><th>Value</th></tr>
   </thead>
@@ -413,36 +415,36 @@ $$
 <p>The redesigned CAD model was imported into ANSYS Mechanical for static structural analysis using the same procedure as the baseline design. The upper 0.4 in of all four drive nib faces were constrained with fixed supports. A transverse force of 21.429 lbf was applied at the end of the handle, producing the required torque of 600 in·lbf over the 28-in effective lever arm. I used ANSYS to calculate total deformation, maximum principal stress, and maximum von Mises equivalent stress.</p>
 
 <figure>
-  <a href="{{ img\_dir }}/fig12-redesign-force.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the 21.429 lbf force at the end of the redesigned handle" src="{{ img\_dir }}/fig12-redesign-force.jpg" />
+  <a href="{{ img_dir }}/fig12-redesign-force.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the 21.429 lbf force at the end of the redesigned handle" src="{{ img_dir }}/fig12-redesign-force.jpg" />
   </a>
   <figcaption><strong>Figure 12.</strong> Transverse force of 21.429 lbf applied at the end of the redesigned wrench handle (ANSYS).</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig13-redesign-fixed-support.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the fixed support on the redesigned square drive nib" src="{{ img\_dir }}/fig13-redesign-fixed-support.jpg" />
+  <a href="{{ img_dir }}/fig13-redesign-fixed-support.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS setup showing the fixed support on the redesigned square drive nib" src="{{ img_dir }}/fig13-redesign-fixed-support.jpg" />
   </a>
   <figcaption><strong>Figure 13.</strong> Fixed support applied to the upper portion of the redesigned square drive nib (ANSYS).</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig14-redesign-max-principal.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS maximum principal stress at the drive nib and head of the redesigned wrench" src="{{ img\_dir }}/fig14-redesign-max-principal.jpg" />
+  <a href="{{ img_dir }}/fig14-redesign-max-principal.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS maximum principal stress at the drive nib and head of the redesigned wrench" src="{{ img_dir }}/fig14-redesign-max-principal.jpg" />
   </a>
   <figcaption><strong>Figure 14.</strong> Redesigned wrench maximum principal stress distribution at the drive nib and head (ANSYS).</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig15-redesign-von-mises.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS von Mises stress at the drive nib and head of the redesigned wrench" src="{{ img\_dir }}/fig15-redesign-von-mises.jpg" />
+  <a href="{{ img_dir }}/fig15-redesign-von-mises.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS von Mises stress at the drive nib and head of the redesigned wrench" src="{{ img_dir }}/fig15-redesign-von-mises.jpg" />
   </a>
   <figcaption><strong>Figure 15.</strong> Redesigned wrench equivalent (von Mises) stress distribution at the drive nib and head (ANSYS).</figcaption>
 </figure>
 
 <figure>
-  <a href="{{ img\_dir }}/fig16-redesign-deformation.jpg" target="\_blank" rel="noopener">
-    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS total deformation contour of the redesigned wrench" src="{{ img\_dir }}/fig16-redesign-deformation.jpg" />
+  <a href="{{ img_dir }}/fig16-redesign-deformation.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="ANSYS total deformation contour of the redesigned wrench" src="{{ img_dir }}/fig16-redesign-deformation.jpg" />
   </a>
   <figcaption><strong>Figure 16.</strong> Redesigned wrench total deformation contour, with maximum deformation at the loaded handle end (ANSYS).</figcaption>
 </figure>
@@ -494,20 +496,20 @@ $$
 <p>As in the baseline design, torsional rotation of the unclamped 0.1-in portion of the drive nib may explain the difference between the MATLAB and ANSYS deflection results. The calculation is as follows:</p>
 
 $$
-\\begin{aligned}
-G \&= \\frac{E}{2(1+\\nu)} = 10.988 \\times 10^{6}\\ \\text{psi} \\\[4pt]
-J \&= 0.1406, w^{4} = 0.0027804\\ \\text{in}^{4} \\\[4pt]
-\\theta \&= \\frac{TL}{GJ} = 0.001964\\ \\text{rad}
-\\end{aligned}
+\begin{aligned}
+G &= \frac{E}{2(1+\nu)} = 10.988 \times 10^{6}\ \text{psi} \\[4pt]
+J &= 0.1406\, w^{4} = 0.0027804\ \text{in}^{4} \\[4pt]
+\theta &= \frac{TL}{GJ} = 0.001964\ \text{rad}
+\end{aligned}
 $$
 
 $$
-\\begin{gathered}
-0.001964 \\times 28\\ \\text{in} = 0.05499\\ \\text{in} \\\[4pt]
-1.1189\\ \\text{in} - 1.06755\\ \\text{in} = 0.05135\\ \\text{in} \\\[4pt]
-\\frac{0.05499}{0.05135} \\times 100% = 107.089% \\\[4pt]
-\\left\\lvert \\frac{(1.06755 + 0.05499) - 1.1189}{1.06755 + 0.05499} \\right\\rvert \\times 100% = 0.324%
-\\end{gathered}
+\begin{gathered}
+0.001964 \times 28\ \text{in} = 0.05499\ \text{in} \\[4pt]
+1.1189\ \text{in} - 1.06755\ \text{in} = 0.05135\ \text{in} \\[4pt]
+\frac{0.05499}{0.05135} \times 100\% = 107.089\% \\[4pt]
+\left\lvert \frac{(1.06755 + 0.05499) - 1.1189}{1.06755 + 0.05499} \right\rvert \times 100\% = 0.324\%
+\end{gathered}
 $$
 
 <p>Adding the torsional displacement reduces the percentage difference to 0.324%. In contrast to the baseline design, the corrected analytical deflection slightly exceeds the ANSYS result. The estimated torsional displacement is approximately 107.09% of the original difference between the two results. This overestimation may arise because the MATLAB model does not account for the widened wrench head, which increases local stiffness and reduces deformation.</p>
@@ -537,7 +539,6 @@ $$
 <p>Additional design considerations included minimizing weight, cost, and environmental impacts. The redesigned torque wrench has a finished volume of 10.12 in³ and a weight of 2.88 lb. Although this weight appears manageable, the long handle may make the wrench cumbersome in confined workspaces. The material is recyclable and has average machinability and acceptable corrosion resistance. However, reducing cost remains a challenge. The estimated material value of the finished wrench is $46.08, while the estimated cost of rectangular raw stock, including a 0.25-in allowance added to each overall dimension for machining, is $279.41. These figures represent material costs rather than total manufacturing costs. The high stock cost could make commercial production difficult. Alternative manufacturing methods are worth investigating because the finished part uses only approximately 16.52% of the raw stock volume.</p>
 
 <!-- ===================================================================== -->
-
 <h2 id="reflection">Engineering Reflection and Future Development</h2>
 
 <h3>Commercial Design Considerations</h3>
@@ -557,21 +558,19 @@ $$
 <p>Lifelong learning is essential for engineers because new technologies introduce new problems and sources of failure. Engineering is a constantly evolving field, with ongoing developments in materials, manufacturing methods, and simulation tools. If engineers stop learning after graduation, they may fall behind as newer methods make previously impractical designs possible. Throughout my engineering career, I plan to expand my knowledge by working on a wide range of projects with a variety of people. This will expose me to different engineering methods and perspectives.</p>
 
 <!-- ===================================================================== -->
-
 <h2 id="conclusion">Conclusion</h2>
 
 <p>The baseline model failed three of the seven analytical design checks: the minimum deflection of 1 in and the required fracture factor of safety of 2.0 for both the handle and drive nib. To address these concerns, I redesigned the wrench using different geometry and material. The effective lever arm increased from 16 to 28 in, and AerMet 100 replaced M42 steel. Additional changes included fillets, a widened wrench head, and modified handle cross-sectional dimensions. The rated torque and required square drive dimensions remained unchanged. The redesign passed all seven analytical design checks, and the FEM results showed a 52.36% reduction in peak principal stress and a 139.7% increase in load-point displacement. Further investigation is required to address the preliminary FEM-based fatigue concern, high material cost, and long handle. Next steps would include a more in-depth material and geometric trade study and additional FEM validation.</p>
 
 <!-- ===================================================================== -->
-
 <h2 id="references">References and Supporting Files</h2>
 
 <h3>References</h3>
 
 <ol class="references list-unstyled">
-  <li id="ref-1">\[1] ANSYS, Inc., Ansys Granta EduPack, 2026 R1, MaterialUniverse Database, “AerMet 100, High Alloy Steel, Solution Treated and Aged,” accessed December 2026.</li>
-  <li id="ref-2">\[2] ANSYS, Inc., Ansys Granta EduPack, 2026 R1, MaterialUniverse Database, M42 steel (yield strength; specific heat-treatment condition not recorded), accessed December 2026.</li>
-  <li id="ref-3">\[3] A. T. Zehnder, MAE 3270: Last HW, Design Project, Cornell University, Fall 2026.</li>
+  <li id="ref-1">[1] ANSYS, Inc., Ansys Granta EduPack, 2026 R1, MaterialUniverse Database, “AerMet 100, High Alloy Steel, Solution Treated and Aged,” accessed December 2026.</li>
+  <li id="ref-2">[2] ANSYS, Inc., Ansys Granta EduPack, 2026 R1, MaterialUniverse Database, M42 steel (yield strength; specific heat-treatment condition not recorded), accessed December 2026.</li>
+  <li id="ref-3">[3] A. T. Zehnder, MAE 3270: Last HW, Design Project, Cornell University, Fall 2026.</li>
 </ol>
 
 <h3>MATLAB Analysis Script</h3>
@@ -589,10 +588,10 @@ T = 600;              % Applied torque (in•lbf)
 a = 0.04;             % Crack depth (in)
 N = 1e5;              % Required fatigue cycles
 
-delta\_req = 1;        % Required deflection (in)
-Xo\_req = 2;           % Required static FoS
-XK\_req = 2;           % Required fracture FoS
-XS\_req = 1.5;         % Required fatigue FoS
+delta_req = 1;        % Required deflection (in)
+Xo_req = 2;           % Required static FoS
+XK_req = 2;           % Required fracture FoS
+XS_req = 1.5;         % Required fatigue FoS
 
 %{
 Must not reach fatigue failure before 10^5 loading cycles
@@ -607,8 +606,8 @@ h = 0.425;             % Width (in)
 b = 0.8;              % Thickness (in)
 
 % Drive tip
-w = 3/8;              % Thickness (in) --> This is a square shape so use for 2 length measurements
-d = .5;               % Length (in) --> This is the length of drive tip
+w = 3/8;              % Thickness (in) --&gt; This is a square shape so use for 2 length measurements
+d = .5;               % Length (in) --&gt; This is the length of drive tip
 
 %% Material Properties
 name = 'AerMet 100, High Alloy Steel, Solution Treated and Aged'; % Values taken as midpoint of ranges produced from Granta
@@ -620,265 +619,267 @@ su = 295e3;       % Ultimate tensile strength (psi)
 KIC = 114e3;     % Fracture toughness (psi √in)
 sf = 159e3;      % Fatigue strength at 1e5 cycles (psi)
 rho = 0.285;     % Density (lb/in^3)
-grav\_cost = 16; % Gravimetric material cost ($/lb)
+grav_cost = 16; % Gravimetric material cost ($/lb)
 
-material\_type = 'ductile'; % 'ductile' or 'brittle'
+material_type = 'ductile'; % 'ductile' or 'brittle'
 recyclable = 'yes'; % Following values from Granta Database
-fresh\_water\_resistance = 'acceptable';
+fresh_water_resistance = 'acceptable';
 machinability = 'average';
 
 %% Factor of Safety Calculations
 P = T/L; % Solve for required force to create desired torque
 
-I = (b\*h^3)/12; % Moment of inertia for bending caused by P with length L
+I = (b*h^3)/12; % Moment of inertia for bending caused by P with length L
 
 c = h/2; % Distance from center axis
 
-M\_max = T;
+M_max = T;
 
-smax\_static = (M\_max\*c)/I;
+smax_static = (M_max*c)/I;
 
-delta = (P*L^3)/(3*E\*I); % Cantilever beam deflection for point force at end
+delta = (P*L^3)/(3*E*I); % Cantilever beam deflection for point force at end
 
 % Yield Check
 
-Xy = sy/smax\_static; % Factor of Safety for yield for ductile materials
-Xu = su/smax\_static; % Factor of Safety for yield for brittle failure
+Xy = sy/smax_static; % Factor of Safety for yield for ductile materials
+Xu = su/smax_static; % Factor of Safety for yield for brittle failure
 
-if strcmpi(material\_type,'ductile')
-Xo = Xy;
-elseif strcmpi(material\_type,'brittle')
-Xo = Xu;
+if strcmpi(material_type,'ductile')
+    Xo = Xy;
+elseif strcmpi(material_type,'brittle')
+    Xo = Xu;
 else
-error('Invalid material type')
+    error('Invalid material type')
 end % This chooses which failure mode depending if the material is brittle or ductile
 
 % Fracture Check
 
 alpha = a/h; % Ratio between crack depth and width of torque wrench
 
-F = sqrt((2/(pi*alpha))tan((pialpha)/2))*((0.923 + 0.199\*(1-sin((pi*alpha)/2))^4)/cos((pi*alpha)/2)); % F coefficient for stress intensity factor
+F = sqrt((2/(pi*alpha))*tan((pi*alpha)/2))*((0.923 + 0.199*(1-sin((pi*alpha)/2))^4)/cos((pi*alpha)/2)); % F coefficient for stress intensity factor
 
-KI = F*smax\_static*sqrt(pi\*a);
+KI = F*smax_static*sqrt(pi*a);
 
 XK = KIC/KI;
 
 % Fatigue Check
 
 sm = 0; % Fully reversed loading from ±600 in•lbf gives a mean stress of 0
-sa = smax\_static; % sm = 0 means that sa needs to reach smax
+sa = smax_static; % sm = 0 means that sa needs to reach smax
 
 XS = (sa/sf + sm/su)^-1;
 
 % Drive Tip Static Check
 
-tau\_drive = T/(0.208\*w^3); % Shear in a square cross section in torsion
+tau_drive = T/(0.208*w^3); % Shear in a square cross section in torsion
 
-s\_vm\_drive = sqrt(3)\*tau\_drive;
+s_vm_drive = sqrt(3)*tau_drive;
 
-Xy\_drive = sy/s\_vm\_drive;    % Ductile failure FoS
-Xu\_drive = su/tau\_drive;     % Brittle failure FoS
+Xy_drive = sy/s_vm_drive;    % Ductile failure FoS
+Xu_drive = su/tau_drive;     % Brittle failure FoS
 
-if strcmpi(material\_type,'ductile')
-Xo\_drive = Xy\_drive;
-elseif strcmpi(material\_type,'brittle')
-Xo\_drive = Xu\_drive;
+if strcmpi(material_type,'ductile')
+    Xo_drive = Xy_drive;
+elseif strcmpi(material_type,'brittle')
+    Xo_drive = Xu_drive;
 else
-error('Invalid material type')
+    error('Invalid material type')
 end
 
 % Drive Tip Fatigue Check
 
-sm\_drive = 0;               % Fully reversed loading
-sa\_drive = s\_vm\_drive;      % Equivalent alternating stress
+sm_drive = 0;               % Fully reversed loading
+sa_drive = s_vm_drive;      % Equivalent alternating stress
 
-XS\_drive = (sa\_drive/sf + sm\_drive/su)^-1; % Drive fatigue Factor of Safety
+XS_drive = (sa_drive/sf + sm_drive/su)^-1; % Drive fatigue Factor of Safety
 
 % Drive Tip Fracture Check
 
-Sg\_drive = tau\_drive;       % Maximum principal stress
-F\_drive = 1.12;             % Approximate shallow edge crack factor
+Sg_drive = tau_drive;       % Maximum principal stress
+F_drive = 1.12;             % Approximate shallow edge crack factor
 
-KI\_drive = F\_drive*Sg\_drive*sqrt(pi\*a);
+KI_drive = F_drive*Sg_drive*sqrt(pi*a);
 
-XK\_drive = KIC/KI\_drive;
+XK_drive = KIC/KI_drive;
 
 %% Cost, Weight, and Environmental Impacts
 % These values assume a perfectly rectangular handle bar and rectangular drive tip.
 vol = b*h*L + w*w*d;
 weight = vol*rho;
-cost = weight*grav\_cost;
+cost = weight*grav_cost;
 
 %% Display Results
-if delta >= delta\_req
-disp('Deflection: PASS')
+if delta &gt;= delta_req
+    disp('Deflection: PASS')
 else
-disp('Deflection: FAIL')
+    disp('Deflection: FAIL')
 end
 
-if Xo >= Xo\_req
-disp('Static FoS: PASS')
+if Xo &gt;= Xo_req
+    disp('Static FoS: PASS')
 else
-disp('Static FoS: FAIL')
+    disp('Static FoS: FAIL')
 end
 
-if Xo\_drive >= Xo\_req
-disp('Drive Static FoS: PASS')
+if Xo_drive &gt;= Xo_req
+    disp('Drive Static FoS: PASS')
 else
-disp('Drive Static FoS: FAIL')
+    disp('Drive Static FoS: FAIL')
 end
 
-if XK >= XK\_req
-disp('Fracture FoS: PASS')
+if XK &gt;= XK_req
+    disp('Fracture FoS: PASS')
 else
-disp('Fracture FoS: FAIL')
+    disp('Fracture FoS: FAIL')
 end
 
-if XK\_drive >= XK\_req
-disp('Drive Nib Fracture FoS: PASS')
+if XK_drive &gt;= XK_req
+    disp('Drive Nib Fracture FoS: PASS')
 else
-disp('Drive Nib Fracture FoS: FAIL')
+    disp('Drive Nib Fracture FoS: FAIL')
 end
 
-if XS >= XS\_req
-disp('Fatigue FoS: PASS')
+if XS &gt;= XS_req
+    disp('Fatigue FoS: PASS')
 else
-disp('Fatigue FoS: FAIL')
+    disp('Fatigue FoS: FAIL')
 end
 
-if XS\_drive >= XS\_req
-disp('Drive Nib Fatigue FoS: PASS')
+if XS_drive &gt;= XS_req
+    disp('Drive Nib Fatigue FoS: PASS')
 else
-disp('Drive Nib Fatigue FoS: FAIL')
+    disp('Drive Nib Fatigue FoS: FAIL')
 end
 
 status = {'FAIL','PASS'};
 
-fprintf('\\n============================================\\n');
-fprintf('        TORQUE WRENCH DESIGN ANALYSIS\\n');
-fprintf('============================================\\n');
+fprintf('\n============================================\n');
+fprintf('        TORQUE WRENCH DESIGN ANALYSIS\n');
+fprintf('============================================\n');
 
-fprintf('\\n--- MATERIAL ---\\n');
+fprintf('\n--- MATERIAL ---\n');
 
-fprintf('Material:                 %s\\n', name);
-fprintf('Material Type:            %s\\n', material\_type);
-fprintf('Young''s Modulus:           %.2f Msi\\n', E/1e6);
-fprintf('Poisson''s Ratio:           %.2f\\n', nu);
-fprintf('Yield Strength:           %.2f ksi\\n', sy/1000);
-fprintf('Ultimate Strength:        %.2f ksi\\n', su/1000);
-fprintf('Fracture Toughness:       %.2f ksi\*sqrt(in)\\n', KIC/1000);
-fprintf('Fatigue Strength:         %.2f ksi\\n', sf/1000);
+fprintf('Material:                 %s\n', name);
+fprintf('Material Type:            %s\n', material_type);
+fprintf('Young''s Modulus:           %.2f Msi\n', E/1e6);
+fprintf('Poisson''s Ratio:           %.2f\n', nu);
+fprintf('Yield Strength:           %.2f ksi\n', sy/1000);
+fprintf('Ultimate Strength:        %.2f ksi\n', su/1000);
+fprintf('Fracture Toughness:       %.2f ksi*sqrt(in)\n', KIC/1000);
+fprintf('Fatigue Strength:         %.2f ksi\n', sf/1000);
 
-fprintf('\\n--- GEOMETRY ---\\n');
+fprintf('\n--- GEOMETRY ---\n');
 
-fprintf('Handle Length:            %.3f in\\n', L);
-fprintf('Handle Width:             %.3f in\\n', h);
-fprintf('Handle Thickness:         %.3f in\\n', b);
-fprintf('Drive Width:              %.3f in\\n', w);
-fprintf('Drive Length:             %.3f in\\n', d);
-fprintf('Moment of Inertia:        %.6f in^4\\n', I);
+fprintf('Handle Length:            %.3f in\n', L);
+fprintf('Handle Width:             %.3f in\n', h);
+fprintf('Handle Thickness:         %.3f in\n', b);
+fprintf('Drive Width:              %.3f in\n', w);
+fprintf('Drive Length:             %.3f in\n', d);
+fprintf('Moment of Inertia:        %.6f in^4\n', I);
 
-fprintf('\\n--- LOADING AND STRESS ---\\n');
+fprintf('\n--- LOADING AND STRESS ---\n');
 
-fprintf('Applied Torque:        %.2f in•lbf\\n', T);
-fprintf('Applied Force:         %.2f lbf\\n', P);
-fprintf('Maximum Moment:        %.2f in•lbf\\n', M\_max);
-fprintf('Maximum Normal Stress: %.2f ksi\\n', smax\_static/1000);
-fprintf('Mean Stress:           %.2f ksi\\n', sm/1000);
-fprintf('Alternating Stress:    %.2f ksi\\n', sa/1000);
-fprintf('Nib Shear Stress:      %.2f ksi\\n', tau\_drive/1000);
-fprintf('Nib von Mises Stress: %.2f ksi\\n', s\_vm\_drive/1000);
+fprintf('Applied Torque:        %.2f in•lbf\n', T);
+fprintf('Applied Force:         %.2f lbf\n', P);
+fprintf('Maximum Moment:        %.2f in•lbf\n', M_max);
+fprintf('Maximum Normal Stress: %.2f ksi\n', smax_static/1000);
+fprintf('Mean Stress:           %.2f ksi\n', sm/1000);
+fprintf('Alternating Stress:    %.2f ksi\n', sa/1000);
+fprintf('Nib Shear Stress:      %.2f ksi\n', tau_drive/1000);
+fprintf('Nib von Mises Stress: %.2f ksi\n', s_vm_drive/1000);
 
-fprintf('\\n--- FRACTURE ANALYSIS ---\\n');
+fprintf('\n--- FRACTURE ANALYSIS ---\n');
 
-fprintf('Crack Depth:              %.3f in\\n', a);
-fprintf('Crack Ratio (a/h):         %.4f\\n', alpha);
-fprintf('Geometry Factor:          %.4f\\n', F);
-fprintf('Stress Intensity:         %.2f ksi*sqrt(in)\\n', KI/1000);
-fprintf('Nib Principal Stress:     %.2f ksi\\n', Sg\_drive/1000);
-fprintf('Nib Geometry Factor:      %.4f\\n', F\_drive);
-fprintf('Nib Stress Intensity:     %.2f ksi*sqrt(in)\\n', KI\_drive/1000);
+fprintf('Crack Depth:              %.3f in\n', a);
+fprintf('Crack Ratio (a/h):         %.4f\n', alpha);
+fprintf('Geometry Factor:          %.4f\n', F);
+fprintf('Stress Intensity:         %.2f ksi*sqrt(in)\n', KI/1000);
+fprintf('Nib Principal Stress:     %.2f ksi\n', Sg_drive/1000);
+fprintf('Nib Geometry Factor:      %.4f\n', F_drive);
+fprintf('Nib Stress Intensity:     %.2f ksi*sqrt(in)\n', KI_drive/1000);
 
-fprintf('\\n--- SAFETY FACTORS ---\\n');
+fprintf('\n--- SAFETY FACTORS ---\n');
 
-fprintf('Yield FoS:             %.3f\\n', Xy);
-fprintf('Ultimate Strength FoS: %.3f\\n', Xu);
-fprintf('Selected Static FoS:   %.3f\\n', Xo);
-fprintf('Fracture FoS:          %.3f\\n', XK);
-fprintf('Fatigue FoS:           %.3f\\n', XS);
-fprintf('Design Fatigue Cycles: %.0f\\n', N);
-fprintf('Nib Yield FoS:         %.3f\\n', Xy\_drive);
-fprintf('Nib Ultimate FoS:      %.3f\\n', Xu\_drive);
-fprintf('Nib Static FoS:        %.3f\\n', Xo\_drive);
-fprintf('Nib Fracture FoS:      %.3f\\n', XK\_drive);
-fprintf('Nib Fatigue FoS:       %.3f\\n', XS\_drive);
+fprintf('Yield FoS:             %.3f\n', Xy);
+fprintf('Ultimate Strength FoS: %.3f\n', Xu);
+fprintf('Selected Static FoS:   %.3f\n', Xo);
+fprintf('Fracture FoS:          %.3f\n', XK);
+fprintf('Fatigue FoS:           %.3f\n', XS);
+fprintf('Design Fatigue Cycles: %.0f\n', N);
+fprintf('Nib Yield FoS:         %.3f\n', Xy_drive);
+fprintf('Nib Ultimate FoS:      %.3f\n', Xu_drive);
+fprintf('Nib Static FoS:        %.3f\n', Xo_drive);
+fprintf('Nib Fracture FoS:      %.3f\n', XK_drive);
+fprintf('Nib Fatigue FoS:       %.3f\n', XS_drive);
 
-fprintf('\\n--- DEFLECTION AND SENSITIVITY ---\\n');
+fprintf('\n--- DEFLECTION AND SENSITIVITY ---\n');
 
-fprintf('Handle Deflection:        %.4f in\\n', delta);
-fprintf('Wrench Sensitivity:       %.6f in/(in•lbf)\\n', delta/T);
+fprintf('Handle Deflection:        %.4f in\n', delta);
+fprintf('Wrench Sensitivity:       %.6f in/(in•lbf)\n', delta/T);
 
-fprintf('\\n--- WEIGHT AND COST ---\\n');
+fprintf('\n--- WEIGHT AND COST ---\n');
 
-fprintf('Total Volume:          %.4f in^3\\n', vol);
-fprintf('Total Weight:          %.3f lb\\n', weight);
-fprintf('Material Price:        $%.2f/lb\\n', grav\_cost);
-fprintf('Total Material Cost:   $%.2f\\n', cost);
+fprintf('Total Volume:          %.4f in^3\n', vol);
+fprintf('Total Weight:          %.3f lb\n', weight);
+fprintf('Material Price:        $%.2f/lb\n', grav_cost);
+fprintf('Total Material Cost:   $%.2f\n', cost);
 
-fprintf('\\n--- ENVIRONMENTAL AND MANUFACTURING ---\\n');
+fprintf('\n--- ENVIRONMENTAL AND MANUFACTURING ---\n');
 
-fprintf('Recyclable:            %s\\n', recyclable);
-fprintf('Freshwater Corrosion Resistance: %s\\n', fresh\_water\_resistance);
-fprintf('Machinability:         %s\\n', machinability);
+fprintf('Recyclable:            %s\n', recyclable);
+fprintf('Freshwater Corrosion Resistance: %s\n', fresh_water_resistance);
+fprintf('Machinability:         %s\n', machinability);
 
-fprintf('\\n============================================\\n');
-fprintf('             DESIGN REQUIREMENTS\\n');
-fprintf('============================================\\n');
+fprintf('\n============================================\n');
+fprintf('             DESIGN REQUIREMENTS\n');
+fprintf('============================================\n');
 
-fprintf('%-22s %10s %10s %8s\\n', ...
-'Requirement','Actual','Required','Status');
+fprintf('%-22s %10s %10s %8s\n', ...
+   'Requirement','Actual','Required','Status');
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Deflection',delta,delta\_req,status{1+(delta>=delta\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Deflection',delta,delta_req,status{1+(delta&gt;=delta_req)});
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Static FoS',Xo,Xo\_req,status{1+(Xo>=Xo\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Static FoS',Xo,Xo_req,status{1+(Xo&gt;=Xo_req)});
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Nib Static FoS',Xo\_drive,Xo\_req,status{1+(Xo\_drive>=Xo\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Nib Static FoS',Xo_drive,Xo_req,status{1+(Xo_drive&gt;=Xo_req)});
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Fracture FoS',XK,XK\_req,status{1+(XK>=XK\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Fracture FoS',XK,XK_req,status{1+(XK&gt;=XK_req)});
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Nib Fracture FoS',XK\_drive,XK\_req, ...
-status{1+(XK\_drive>=XK\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Nib Fracture FoS',XK_drive,XK_req, ...
+   status{1+(XK_drive&gt;=XK_req)});
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Fatigue FoS',XS,XS\_req, ...
-status{1+(XS>=XS\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Fatigue FoS',XS,XS_req, ...
+   status{1+(XS&gt;=XS_req)});
 
-fprintf('%-22s %10.3f %10.3f %8s\\n', ...
-'Drive Fatigue FoS',XS\_drive,XS\_req, ...
-status{1+(XS\_drive>=XS\_req)});
+fprintf('%-22s %10.3f %10.3f %8s\n', ...
+   'Drive Fatigue FoS',XS_drive,XS_req, ...
+   status{1+(XS_drive&gt;=XS_req)});
 
-fprintf('--------------------------------------------\\n');
+fprintf('--------------------------------------------\n');
 
-all\_pass = delta >= delta\_req \&\& ...
-Xo >= Xo\_req \&\& ...
-Xo\_drive >= Xo\_req \&\& ...
-XK >= XK\_req \&\& ...
-XK\_drive >= XK\_req \&\& ...
-XS >= XS\_req \&\& ...
-XS\_drive >= XS\_req;
+all_pass = delta &gt;= delta_req &amp;&amp; ...
+   Xo &gt;= Xo_req &amp;&amp; ...
+   Xo_drive &gt;= Xo_req &amp;&amp; ...
+   XK &gt;= XK_req &amp;&amp; ...
+   XK_drive &gt;= XK_req &amp;&amp; ...
+   XS &gt;= XS_req &amp;&amp; ...
+   XS_drive &gt;= XS_req;
 
-if all\_pass
-fprintf('OVERALL: DESIGN PASSES ALL REQUIREMENTS\\n');
+if all_pass
+    fprintf('OVERALL: DESIGN PASSES ALL REQUIREMENTS\n');
 else
-fprintf('OVERALL: DESIGN DOES NOT MEET REQUIREMENTS\\n');
+    fprintf('OVERALL: DESIGN DOES NOT MEET REQUIREMENTS\n');
 end
 
+fprintf('============================================\n');{% endraw %}</code></pre>
 </details>
+
 <details>
   <summary>Baseline inputs: geometry and M42 steel properties (MATLAB)</summary>
   <pre class="code"><code>{% raw %}%% Geometry
@@ -886,11 +887,14 @@ end
 L = 16;           % Effective length (in)
 h = 0.45;         % Width (in)
 b = 0.5;          % Thickness (in)
+
 % Drive tip
-w = 3/8;              % Thickness (in) --> This is a square shape so use for 2 length measurements
-d = .5;               % Length (in) --> This is the length of drive tip
+w = 3/8;              % Thickness (in) --&gt; This is a square shape so use for 2 length measurements
+d = .5;               % Length (in) --&gt; This is the length of drive tip
+
 %% Material Properties
 name = 'M42 Steel'; % Baseline Material Properties provided by Professor Alan T Zehnder
+
 E = 32e6;         % Young's modulus (psi)
 nu = 0.29;        % Poisson's ratio
 sy = 89.9e3;      % Yield strength (psi)
@@ -904,4 +908,5 @@ recyclable = 'yes'; % look for check mark
 fresh_water_resistance = 'acceptable'; % from database
 machinability = 'average'; % machinability rating{% endraw %}</code></pre>
 </details>
+
 </div>
