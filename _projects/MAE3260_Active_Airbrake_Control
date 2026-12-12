@@ -1,1 +1,305 @@
+---
+layout: project
+title: MAE 3260 Active Airbrake Control
+technologies: [MATLAB, OpenRocket, Ansys Fluent]
+image: /assets/images/mae3260-airbrake-thumbnail.jpg
+imagealt: Monte Carlo apogee histogram with brakes retracted and fixed at the best opening
+---
+
+{% assign img_dir = "/assets/images" | relative_url %}
+
+<!-- MathJax: renders the LaTeX on this page. \( ... \) = inline math, $$ ... $$ = display math -->
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+<style>
+  .mae3260 h2 { font-size: 1.55rem; margin-top: 2.5rem; margin-bottom: 1rem; }
+  .mae3260 h3 { font-size: 1.25rem; margin-top: 2rem; margin-bottom: .75rem; }
+  .mae3260 .meta { color: #555; }
+  .mae3260 .report-title { font-size: 1.15rem; font-weight: 600; color: #333; }
+  .mae3260 figure { margin: 1.5rem 0; }
+  .mae3260 figure img { border-radius: 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, .08); }
+  .mae3260 figcaption { font-size: .875rem; color: #555; margin-top: .45rem; line-height: 1.4; }
+  .mae3260 table { font-size: .9rem; }
+  .mae3260 caption { caption-side: top; color: #333; font-weight: 600; }
+  .mae3260 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 2px 0; min-width: 0 !important; }
+</style>
+
+<div class="mae3260">
+
+<p class="report-title">Brake It Till You Make It: Feedback Control of Rocket Airbrakes for Apogee Targeting</p>
+
+<p class="meta">
+  <strong>Rory Grant</strong> · Collaborators: Jamie Dalvito, Apollo Casino<br>
+  MAE 3260: System Dynamics · Cornell University · Fall 2026<br>
+  <small>Click any figure to open it at full resolution.</small>
+</p>
+
+<p><strong>Topic of Interest:</strong> Active airbrake control of a high-power rocket during coast</p>
+
+<p><strong>Abstract:</strong> We will study a high-power rocket that uses deployable airbrakes to hit a target apogee, based on the 10,000 ft SRAD hybrid Cornell Rocketry flew at IREC, where scoring rewards landing close to the target altitude. Motor performance and wind vary between flights, so a rocket that slightly overshoots and adds drag during coast can correct these errors in real time. We will model the coast phase as a nonlinear ODE with brake-dependent quadratic drag, simulate open-loop trajectories, linearize to get TF and state-space models, and model the brake servo as a first-order actuator with step and Bode responses. Finally, we will design a PI/PID controller to track a reference velocity profile and test command following and disturbance rejection on the nonlinear simulation.</p>
+
+<p class="mb-1"><strong>Interdependencies:</strong></p>
+<ul>
+  <li>Apollo linearizes Jamie's model; Rory designs on Apollo's TFs and tests in Jamie's simulation.</li>
+  <li>All three agree on the target apogee and reference profile early and share one code base and parameter file.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2 id="ode-modeling">ODE Modeling and Introduction</h2>
+
+<p>I modeled the rocket's coast from burnout to apogee, and simulated fixed brake settings. The result is the openloop baseline the controller must beat: with the brakes held at the best fixed opening, only 19.5% of dispersed flights land within ±100 ft of 10,000 ft.</p>
+
+<h3>Coast-Phase Model</h3>
+
+<p>After burnout, gravity and drag are the only forces, so the rocket is a constant-mass point in the vertical plane. Drag opposes the velocity relative to the air (wind w, airspeed V) and grows with V² and with the brake opening u, from 0 (retracted) to 1 (fully open):</p>
+
+$$ \dot{x} = v_x, \qquad \dot{h} = v_z \tag{1} $$
+
+$$
+\begin{aligned}
+\dot{v}_x &= -k(h,u)\, V\, (v_x - w) \\[4pt]
+\dot{v}_z &= -g - k(h,u)\, V v_z
+\end{aligned} \tag{2}
+$$
+
+$$
+\begin{aligned}
+k(h,u) &= \frac{s\, \rho(h)\, C_D(u)\, A_{ref}}{2m} \\[4pt]
+C_D(u) &= C_{D0} + \Delta C_D\, u^{\,n}
+\end{aligned} \tag{3}
+$$
+
+<p>Density ρ(h) follows the troposphere lapse rate, the drag scale s (1 nominal) absorbs CFD and mass error, and the flaps move at most 2.0 per second. Near-vertical flight reduces to the two-state form used for linearization:</p>
+
+$$ \dot{h} = v, \qquad \dot{v} = -g - k(h,u)\, v\, \lvert v \rvert \tag{4} $$
+
+<p>With k constant, (4) gives the team's closed-form apogee; the integrator (ode45) matches it to within 10⁻⁸ m.</p>
+
+<table class="table table-sm table-striped caption-top align-middle">
+  <thead>
+    <tr><th>Parameter</th><th>Value</th><th>Source</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Burnout mass</td><td>54 kg</td><td>Team data</td></tr>
+    <tr><td>Apogee without airbrakes</td><td>11,500 ft</td><td>Jamie Dalvito OpenRocket model; Dalvito FDR 12/6</td></tr>
+    <tr><td>C<sub>D0</sub> (initial C<sub>D</sub>); ΔC<sub>D</sub>, n</td><td>0.53, 1.06, 1.5</td><td>Ansys Fluent CFD Sim; block C<sub>D</sub> geometries</td></tr>
+    <tr><td>Body diameter</td><td>6 in</td><td>Team data</td></tr>
+    <tr><td>Burnout state</td><td>900 m AGL, 252.4 m/s (Mach 0.72), 5° tilt</td><td>Team data</td></tr>
+    <tr><td>Launch site</td><td>875 m MSL, 35° C</td><td>Midland, TX launch conditions</td></tr>
+  </tbody>
+</table>
+
+<p>Full flaps imply a flat-plate C<sub>D</sub> of 1.04 on the 0.2 ft² flap area, near the 1.17 free-stream value, and peak flap drag (529 N) stays under the 700 N design load.</p>
+
+<h3>Open Loop Results</h3>
+
+<p>Full brakes lower apogee from the predicted 11,500 ft to 9,438 ft and shorten the coast from 22.3 s to 18.6 s (Fig. 1). The nominal rocket reaches 10,000 ft with the brakes held at u* = 0.74; near that point, each 0.01 of opening moves apogee about 23 ft.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-fig1-open-loop-trajectories.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Altitude and vertical velocity after burnout for fixed brake openings from 0 to 1" src="{{ img_dir }}/mae3260-airbrake-fig1-open-loop-trajectories.png" />
+  </a>
+  <figcaption><strong>Figure 1.</strong> (a) Altitude and (b) vertical velocity from burnout for fixed openings u = 0 to 1</figcaption>
+</figure>
+
+<p>A fixed setting cannot absorb flight-to-flight variation. At u*, ±5% burnout speed spreads apogee from 9,498 to 10,503 ft, and ±15% drag from 9,695 to 10,341 ft (Fig. 2a); recovering the target would need openings from 0.50 to 0.95. Over 1,500 Monte Carlo flights (burnout speed and altitude ±5%, tilt 2–10°, drag ±15%, mass ±3%, wind ±9 m/s), fixing u* cuts the mean error from +1,445 ft to −50 ft but leaves a 365 ft standard deviation. Only 19.5% land within ±100 ft; 47% fall short and 34% overshoot (Fig. 2b).</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-fig2-apogee-dispersion.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Apogee versus fixed brake opening, and a histogram of Monte Carlo apogees with brakes retracted and fixed at u*" src="{{ img_dir }}/mae3260-airbrake-fig2-apogee-dispersion.png" />
+  </a>
+  <figcaption><strong>Figure 2.</strong> (a) Apogee vs fixed opening; (b) Apogee of 1,500 dispersed flights with brakes retracted and fixed at u*</figcaption>
+</figure>
+
+<p>That 19.5% is the baseline against the team's 90% goal. The brakes have the authority to do better: fully open, they bring 98% of dispersed flights to 10,100 ft or lower (worst case 10,279 ft), so feedback can recover the target in nearly every flight once burnout speed and drag are sensed. The margin is tight, since the nominal flight already needs 74% opening. Burnout altitude and diameter are assumed; C<sub>D</sub> ignores Mach and pitch dynamics are not modeled.</p>
+
+<!-- ===================================================================== -->
+<h2 id="linearization">Linearization and Actuator Modeling</h2>
+
+<h3>Local Response to Airbrake Opening</h3>
+
+<p>Using Jamie’s ODE modeling the rocket’s upward velocity, I want to model how a small change in how much the air brakes open, u, affect the vertical velocity of the rocket, v, relative to a nominal flight. In this model, I assume an angle of attack of 0 degrees during the entire duration of flight. According to simulations, there is an error of ±15 feet within reasonable ranges of angle of attack. In order to simplify calculations, I chose to neglect this error.</p>
+
+$$
+\begin{gathered}
+\dot{v} = f(h, v, u) = -g - k(h,u)\, v^{2} \\[6pt]
+k(h,u) = \frac{\rho(h)\, A\, C_D(u)}{2m}
+\end{gathered}
+$$
+
+<p>We can linearize this ODE by taking the partial derivatives of f(h, v, u) with respect to v and u. Solving for these partial derivatives gives:</p>
+
+$$
+\begin{gathered}
+\frac{\partial f}{\partial v} = -2v\, k(h^{*}, u) \\[6pt]
+\frac{\partial f}{\partial u} = -v^{2}\, \frac{\rho(h^{*})\, A}{2m}\, n\, \Delta C_D\, u^{\,n-1}
+\end{gathered}
+$$
+
+<p>These partial derivatives represent how much the acceleration of the rocket, at a height h*, is affected by a change in u or v. Defining \( \Delta v(t) = v(t) - v_{nominal}(t) \) as the difference between the velocities of two rocket trajectories that have a slightly different air brake actuation. The difference in air brake actuation can be seen as \( \Delta u = u - u_0 \). \( u_0 \) and \( v_{nominal}(t) \) represent the velocity and airbrake actuation of a nominal flight at height h*. Solving for the difference in acceleration between the two rocket trajectories:</p>
+
+$$ \dot{v} - \dot{v}_{nominal} = \frac{\partial f}{\partial v}\, \Delta v + \frac{\partial f}{\partial u}\, \Delta u $$
+
+<p>Taking the Laplace transform of this equation to solve for the transfer function between a change in air brake actuation and change in rocket velocity. To simplify equations, define \( \partial f / \partial v = -a \) and \( \partial f / \partial u = -b \).</p>
+
+$$ G(s) = \frac{\Delta V(s)}{\Delta U(s)} = \frac{-b}{s + a} $$
+
+<p>The negative gain is representative of the rocket’s response. If ΔU increased, or the air brakes on the non-nominal flight extended farther, there would be a larger decrease in the velocity, or ΔV would become more negative.</p>
+
+<h3>Actuator Dynamics and State Space Model</h3>
+
+<p>This previous model uses air brake actuation as the input. To connect air brake position command to the change in velocity, we model the motor controlling the air brakes and its controller as a first order actuator. Here we define r as the commanded change in angle of the motor shaft, θ as the actual change in the shaft, and e as the error between r and θ. Using the assumption that the shaft speed is proportional to the remaining angle change required, we get an effective gain of \( K_p = \frac{1}{\tau_s} \), where \( \tau_s \) is the actuator time constant.</p>
+
+$$ \dot{\theta} = K_p\, e = K_p (r - \theta) = \frac{1}{\tau_s} (r - \theta) $$
+
+<p>Taking the Laplace transform of this equation to solve for the transfer function, Y(s), between the reference position and the actual position of the motor shaft.</p>
+
+$$ Y(s) = \frac{\theta(s)}{R(s)} = \frac{\Delta\theta(s)}{\Delta R(s)} = \frac{1}{\tau_s s + 1} $$
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-block-diagram.jpg" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Hand-drawn block diagram: delta R into the actuator Y(s), then the linkage gain K_l, then the plant G(s), giving delta V" src="{{ img_dir }}/mae3260-airbrake-block-diagram.jpg" />
+  </a>
+  <figcaption>Block diagram from the reference input \( \Delta R(s) \) through the actuator \( Y(s) \), linkage gain \( K_l \) and plant \( G(s) \) to \( \Delta V(s) \)</figcaption>
+</figure>
+
+<p>The block diagram above, shows the steps that go from the difference in a reference input between two flight trajectories to the relative difference in velocity. \( K_l \) is the gain coefficient that satisfied the equation: \( \Delta\theta(s) \cdot K_l = \Delta U(s) \). This represents the proportionality constant between the rotation of the motor shaft and the percent actuation of the air brakes.</p>
+
+<p>Creating a state space model of \( x = [x_1;\ x_2] = [\theta;\ \Delta v] \) and \( y = \Delta v \). This give the following equations:</p>
+
+$$
+\begin{gathered}
+\dot{x}_1 = -\frac{x_1}{\tau_s} + \frac{r}{\tau_s} \\[6pt]
+\dot{x}_2 = -bK_l\, x_1 - a x_2
+\end{gathered}
+$$
+
+<p>In matrix form: \( \dot{x} = Ax + Br \) and \( y = Cx + Dr \), with</p>
+
+$$
+\begin{gathered}
+A = \begin{bmatrix} -\frac{1}{\tau_s} & 0 \\ -bK_l & -a \end{bmatrix}, \qquad
+B = \begin{bmatrix} \frac{1}{\tau_s} \\ 0 \end{bmatrix} \\[8pt]
+C = \begin{bmatrix} 0 & 1 \end{bmatrix}, \qquad
+D = 0
+\end{gathered}
+$$
+
+<h3>Actuator Step and Frequency Responses</h3>
+
+<p>The command input, r(t), is a step response, immediately shooting up to r0 when activated. r0 is a degree position of the motor shaft. Because of how this is modeled, there is no overshoot in the command input.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-actuator-bode.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Bode magnitude and phase of the first-order actuator against normalized frequency" src="{{ img_dir }}/mae3260-airbrake-actuator-bode.png" />
+  </a>
+  <figcaption>First-order actuator Bode plot (normalized frequency \( \omega\tau_s \))</figcaption>
+</figure>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-actuator-step.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Step response of the first-order actuator against normalized time, rising to the commanded angle without overshoot" src="{{ img_dir }}/mae3260-airbrake-actuator-step.png" />
+  </a>
+  <figcaption>First-order actuator step response (normalized time \( t/\tau_s \))</figcaption>
+</figure>
+
+<p>Normalizing the x axis to \( t/\tau_s \) allows use to model the response shape and behavior without having to solve for \( \tau_s \) and keep it symbolic. A measured actuator time constant would set the time and frequency scales and a linkage measurement between the motor shaft and the air brake rack and pinion would set a \( K_l \) value.</p>
+
+<!-- ===================================================================== -->
+<h2 id="feedback-control">Feedback Control Design</h2>
+
+<p>For my part of the project, I implemented and evaluated a PI controller for airbrake deployment during the rocket’s coast phase. My objective was to track a reference vertical-velocity profile and reduce apogee error relative to the 11,500 ft target. I used Jamie’s nonlinear coast model for the flight simulations and a local linear approximation to select the controller gains.</p>
+
+<p>I defined deployment as a fraction between zero, representing fully retracted brakes, and one, representing full deployment. Since the nominal retracted trajectory already reached 11,500 ft, I used zero deployment for the nominal reference flight. I selected a separate active-braking operating point for the linear design: 50% deployment, evaluated five seconds after burnout. This distinction was necessary because the drag law contains a \( u^{1.5} \) term, whose derivative is zero at fully retracted brakes. Linearizing there would therefore give zero first-order brake-to-velocity gain.</p>
+
+<p>At the selected operating point, I used the combined rocket and actuator transfer function</p>
+
+$$ G(s) = \frac{\Delta V(s)}{\Delta U_{cmd}(s)} = \frac{-4.84567}{(s + 0.045396)(0.02s + 1)}. $$
+
+<p>I defined the velocity error as \( e = v - v_{ref} \), so positive error increased braking. I used the PI controller</p>
+
+$$ C(s) = K_P + \frac{K_I}{s}. $$
+
+<p>I placed the PI zero at the stable local rocket pole by choosing \( K_I = aK_P \), and selected \( K_P = \lambda / b \) with \( \lambda = 1\ \text{s}^{-1} \). This gave \( K_P = 0.20637 \) and \( K_I = 0.009368 \). For the unsaturated local model, this choice gives the reference response</p>
+
+$$ T(s) = \frac{\lambda}{\tau_s s^{2} + s + \lambda}. $$
+
+<p>I then tested these fixed gains on the nonlinear model, where the local coefficients change throughout the coast. I limited the nonlinear command to the range \( 0 \le u_{cmd} \le 1 \) and used clamping anti-windup. I retained the model’s actuator time constant of 0.02 s and deployment-rate limit of \( 2\ \text{s}^{-1} \). The time constant came from the supplied numerical actuator model; I did not measure it experimentally.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-pi-step-test.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Velocity change and brake deployment after a -0.1 m/s reference step, linear model" src="{{ img_dir }}/mae3260-airbrake-pi-step-test.png" />
+  </a>
+  <figcaption>Local PI command following about the active-braking design point</figcaption>
+</figure>
+
+<p>I first tested the following command by applying a −0.1 m/s step to the reference velocity deviation at one second, with no disturbance. I obtained a 10–90% rise time of 2.155 s, a 2% settling time of 3.855 s, and zero overshoot. The final velocity error was approximately \( 2.34 \times 10^{-12} \) m/s, which I treated as numerical zero.</p>
+
+<p>I observed a temporary increase in brake deployment when the reference decreased, followed by a smaller steady deployment increase. This was consistent with the additional drag needed to reduce velocity. The test remained within the actuator’s position and rate limits. I used this result to assess the local linear design; it did not by itself establish performance over the full nonlinear flight.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-velocity-tracking.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Vertical velocity against the reference profile for the nominal, -5% speed, +5% speed and headwind cases" src="{{ img_dir }}/mae3260-airbrake-velocity-tracking.png" />
+  </a>
+  <figcaption>Vertical velocity vs. the reference profile for the four flight conditions</figcaption>
+</figure>
+
+<p>I generated the reference profile from the nominal retracted-brake trajectory that reached 11,500 ft. During each controlled flight, I evaluated the desired vertical velocity at the rocket’s current altitude. I compared open-loop and closed-loop flights under identical conditions for four cases: nominal burnout conditions, burnout speed decreased by 5%, burnout speed increased by 5%, and a 9 m/s horizontal headwind pulse from five to eight seconds after burnout. I used the same reference and controller gains in every case.</p>
+
+<p>For the increased-speed case, I observed that braking brought the initially higher velocity close to the reference profile. For the decreased-speed case, actual velocity remained below the reference because the brakes could not add energy. The reference still indicated a positive velocity when that flight reached apogee: at its lower altitude, the desired trajectory would still have been climbing.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-deployment.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Commanded and actual brake deployment for the four flight conditions" src="{{ img_dir }}/mae3260-airbrake-deployment.png" />
+  </a>
+  <figcaption>Commanded and actual brake deployment for the four flight conditions</figcaption>
+</figure>
+
+<p>In the +5% burnout-speed case, I observed an initial full-deployment command, while the actual brakes opened at the modeled rate limit. As velocity approached the reference, the controller reduced deployment and eventually returned the brakes to the retracted position. The actual deployment followed the command closely after the initial opening transient.</p>
+
+<p>For the nominal, decreased-speed, and headwind cases, I observed essentially zero deployment throughout the coast. The nominal flight already reached the target, while the other two flights fell short even without braking. In these cases, additional deployment would have increased the undershoot. I interpreted saturation in the slower-flight case as saturation at the lower command limit, zero deployment.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-apogee-error.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Bar chart of apogee error for each flight condition with fixed nominal deployment and PI feedback" src="{{ img_dir }}/mae3260-airbrake-apogee-error.png" />
+  </a>
+  <figcaption>Apogee error by flight condition: fixed nominal deployment vs. PI feedback (11,500 ft target)</figcaption>
+</figure>
+
+<table class="table table-sm table-striped caption-top align-middle">
+  <thead>
+    <tr><th>Flight condition</th><th>Open-loop apogee (ft)</th><th>PI apogee (ft)</th><th>Open-loop error (ft)</th><th>PI error (ft)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Nominal</td><td>11,500.00</td><td>11,500.00</td><td>Basically 0</td><td>Basically 0</td></tr>
+    <tr><td>Burnout speed −5%</td><td>10,796.48</td><td>10,796.48</td><td>−703.52</td><td>−703.52</td></tr>
+    <tr><td>Burnout speed +5%</td><td>12,218.40</td><td>11,498.12</td><td>+718.40</td><td>−1.88</td></tr>
+    <tr><td>Headwind pulse</td><td>11,497.93</td><td>11,497.93</td><td>−2.07</td><td>−2.07</td></tr>
+  </tbody>
+</table>
+
+<p>I found the largest feedback benefit in the +5% burnout-speed case. The open-loop flight overshot the target by 718.40 ft, whereas PI control produced a 1.88 ft undershoot. This represented a 99.74% reduction in absolute apogee error for that case.</p>
+
+<p>I obtained essentially zero nominal error, as expected because I generated the reference from the same nominal model. The −5% speed case remained 703.52 ft below target because the controller had no means of increasing altitude. The headwind case remained approximately 2.07 ft below target. Since its brakes stayed retracted, I interpreted this as a small wind-induced loss under the chosen model, rather than evidence of active wind-disturbance rejection.</p>
+
+<figure>
+  <a href="{{ img_dir }}/mae3260-airbrake-altitude.png" target="_blank" rel="noopener">
+    <img style="width:100%; height:auto;" loading="lazy" alt="Altitude histories with fixed deployment and PI feedback for the four flight conditions" src="{{ img_dir }}/mae3260-airbrake-altitude.png" />
+  </a>
+  <figcaption>Altitude histories with fixed deployment and PI feedback for the four flight conditions</figcaption>
+</figure>
+
+<p>I used the altitude histories to confirm how the velocity and deployment responses affected the final apogee. The open-loop and controlled curves separated clearly in the +5% speed case, where braking reduced the coast altitude to near the target. In the other cases, the curves nearly overlapped because the controller commanded essentially no deployment.</p>
+
+<p>I ended each flight at its actual apogee, identified by the downward zero crossing of vertical velocity. This allowed me to compare the achieved peak altitudes even though the flights reached apogee at different times.</p>
+
+</div>
 
